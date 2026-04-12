@@ -26,7 +26,16 @@
       "Bash(where java:*)",
       "Bash(docker version:*)",
       "Bash(ls build/test-results/test/*.xml)",
-      "Bash(grep -h \"testsuite \" build/test-results/test/*.xml)"
+      "Bash(grep -h \"testsuite \" build/test-results/test/*.xml)",
+      "Bash(find src/test -type f -name \"*.java\")",
+      "Bash(find src/test -type f -name \"*.yml\")",
+      "Bash(mkdir -p src/main/java/com/devmatch/domain/techstack)",
+      "Bash(mkdir -p src/main/java/com/devmatch/infra/github/model)",
+      "Bash(where java.exe)",
+      "Bash(export JAVA_HOME=\"/c/Program Files/Eclipse Adoptium/jdk-21.0.10.7-hotspot\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/com/github/tomakehurst/wiremock-standalone/\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/\")",
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/maven-metadata.xml\")"
     ]
   }
 }

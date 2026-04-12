@@ -72,4 +72,31 @@ public class User extends BaseEntity {
         user.avatarUrl = avatarUrl;
         return user;
     }
+
+    /**
+     * P2: GitHub /user/emails 로부터 real primary email 을 받아와 noreply fallback 을
+     * 진짜 이메일로 교체할 때 사용한다. 호출부(UserService)가 blank 검증을 보장.
+     */
+    public void updateEmail(String email) {
+        this.email = email;
+    }
+
+    /**
+     * P2: 프로필 수정.
+     */
+    public void updateProfile(String nickname,
+                              String bio,
+                              String portfolio,
+                              ExperienceLevel experienceLevel,
+                              Set<Role> preferredRoles) {
+        if (nickname != null && !nickname.isBlank()) {
+            this.nickname = nickname;
+        }
+        this.bio = bio;
+        this.portfolio = portfolio;
+        this.experienceLevel = experienceLevel;
+        if (preferredRoles != null) {
+            this.preferredRoles = new HashSet<>(preferredRoles);
+        }
+    }
 }

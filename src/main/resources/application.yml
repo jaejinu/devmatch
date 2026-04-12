@@ -76,6 +76,11 @@ app:
     s3:
       bucket: ${S3_BUCKET:devmatch-local}
       region: ${AWS_REGION:ap-northeast-2}
+  github:
+    base-url: ${GITHUB_API_BASE_URL:https://api.github.com}
+    timeout: 5s
+    # token-env 는 선택. per-user OAuth token 을 SecurityContext 에서 뽑아 쓰는 것이 기본.
+    token-env: ${GITHUB_SERVICE_TOKEN:}
 
 management:
   endpoints:
