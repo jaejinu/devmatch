@@ -1,6 +1,8 @@
 package com.devmatch.domain.project;
 
 import com.devmatch.common.entity.BaseEntity;
+import com.devmatch.common.error.ApiException;
+import com.devmatch.common.error.ErrorCode;
 import com.devmatch.domain.user.Role;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -43,4 +45,41 @@ public class ProjectRole extends BaseEntity {
 
     @Column(length = 500)
     private String description;
+
+    public static ProjectRole create(Project project, Role role, int count, String description) {
+        if (project == null) {
+            throw new ApiException(ErrorCode.INVALID_REQUEST, "project required");
+        }
+        if (role == null) {
+            throw new ApiException(ErrorCode.INVALID_REQUEST, "role required");
+        }
+        if (count <= 0) {
+            throw new ApiException(ErrorCode.INVALID_REQUEST, "role count must be >= 1");
+        }
+        ProjectRole r = new ProjectRole();
+        r.project = project;
+        r.role = role;
+        r.count = count;
+        r.filled = 0;
+        r.description = description;
+        return r;
+    }
+
+    public boolean isOpen() {
+        return filled < count;
+    }
+
+    public void incrementFilled() {
+        if (filled >= count) {
+            throw new ApiException(ErrorCode.CONFLICT, "role full");
+        }
+        this.filled = this.filled + 1;
+    }
+
+    public void decrementFilled() {
+        if (filled <= 0) {
+            throw new ApiException(ErrorCode.CONFLICT, "role already empty");
+        }
+        this.filled = this.filled - 1;
+    }
 }
