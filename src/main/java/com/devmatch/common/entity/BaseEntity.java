@@ -1,4 +1,4 @@
-package com.devmatch.common;
+package com.devmatch.common.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;

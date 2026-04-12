@@ -1,6 +1,6 @@
 package com.devmatch.domain.team;
 
-import com.devmatch.common.BaseEntity;
+import com.devmatch.common.entity.BaseEntity;
 import com.devmatch.domain.user.Role;
 import com.devmatch.domain.user.User;
 import jakarta.persistence.Column;
