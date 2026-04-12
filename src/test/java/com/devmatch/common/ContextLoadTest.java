@@ -4,25 +4,24 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
 
 /**
- * Boots the full Spring application context against a Postgres Testcontainer,
+ * Boots the full Spring application context against Postgres + Redis Testcontainers,
  * forcing Flyway to migrate V1 and then Hibernate to validate the schema against
  * every JPA entity.
  *
- * Redis / Elasticsearch autoconfiguration is disabled here so P0 can prove the
- * core persistence wiring works without requiring those containers as well.
- * Later phases (P2 search, P6 chat cache) will replace this with richer tests.
+ * Elasticsearch autoconfiguration is still disabled here (P2 search phase re-enables it).
+ * Redis is required starting from P1 since JwtService depends on StringRedisTemplate.
  */
 @Testcontainers
 @SpringBootTest(properties = {
     "spring.profiles.active=test",
     "spring.autoconfigure.exclude=" +
-        "org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration," +
-        "org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration," +
         "org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchClientAutoConfiguration," +
         "org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration," +
         "org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchDataAutoConfiguration," +
@@ -37,8 +36,14 @@ class ContextLoadTest {
         .withUsername("devmatch")
         .withPassword("devmatch");
 
+    @Container
+    @SuppressWarnings("resource")
+    static final GenericContainer<?> REDIS = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
+        .withExposedPorts(6379);
+
     static {
         POSTGRES.start();
+        REDIS.start();
     }
 
     @DynamicPropertySource
@@ -50,6 +55,9 @@ class ContextLoadTest {
 
         registry.add("spring.flyway.enabled", () -> "true");
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
+
+        registry.add("spring.data.redis.host", REDIS::getHost);
+        registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
 
         // Minimal secret so configuration binding succeeds.
         registry.add("app.jwt.secret", () -> "test-secret-value-that-is-long-enough-32-chars!!");
@@ -65,5 +73,6 @@ class ContextLoadTest {
         // Successful context load implies:
         //  - Flyway V1__init.sql applied without error
         //  - Hibernate ddl-auto=validate passed against every @Entity
+        //  - Security / OAuth2 / JWT wiring boots
     }
 }

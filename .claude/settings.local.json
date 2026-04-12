@@ -21,7 +21,12 @@
       "Bash(./gradlew compileTestJava)",
       "Bash(./gradlew clean:*)",
       "Bash(./gradlew test:*)",
-      "Bash(./gradlew compileJava -q)"
+      "Bash(./gradlew compileJava -q)",
+      "Bash(cat src/test/java/com/devmatch/common/*.java)",
+      "Bash(where java:*)",
+      "Bash(docker version:*)",
+      "Bash(ls build/test-results/test/*.xml)",
+      "Bash(grep -h \"testsuite \" build/test-results/test/*.xml)"
     ]
   }
 }
