@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p docs/plan)",
+      "Bash(python -c ':*)"
+    ]
+  }
+}
