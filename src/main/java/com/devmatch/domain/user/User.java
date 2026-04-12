@@ -55,4 +55,21 @@ public class User extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "role")
     private Set<Role> preferredRoles = new HashSet<>();
+
+    /**
+     * OAuth 최초 로그인 시 GitHub attribute로부터 User 엔티티를 생성하는 정적 팩토리.
+     * 기존 필드/제약을 그대로 사용하며, 필수 값만 세팅한다.
+     */
+    public static User createFromGithub(String githubId,
+                                        String githubUsername,
+                                        String email,
+                                        String avatarUrl) {
+        User user = new User();
+        user.githubId = githubId;
+        user.githubUsername = githubUsername;
+        user.email = email;
+        user.nickname = githubUsername;
+        user.avatarUrl = avatarUrl;
+        return user;
+    }
 }

@@ -66,6 +66,12 @@ app:
     secret: ${JWT_SECRET:change-me-in-production-change-me-in-production}
     access-token-ttl: 1h
     refresh-token-ttl: 7d
+  auth:
+    cookie:
+      secure: false        # local: false, prod: true
+      same-site: Lax
+      domain:              # 기본은 현재 도메인 (빈 값 = 도메인 미지정)
+    frontend-redirect-url: ${FRONTEND_REDIRECT_URL:http://localhost:3000/auth/callback}
   storage:
     s3:
       bucket: ${S3_BUCKET:devmatch-local}
