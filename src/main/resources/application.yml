@@ -81,6 +81,18 @@ app:
     timeout: 5s
     # token-env 는 선택. per-user OAuth token 을 SecurityContext 에서 뽑아 쓰는 것이 기본.
     token-env: ${GITHUB_SERVICE_TOKEN:}
+  matching:
+    cache:
+      ttl-hours: 24
+    weights:
+      tech: 0.40
+      level: 0.20
+      role: 0.20
+      activity: 0.20
+    batch:
+      chunk-size: 50
+      skip-limit: 3
+      cron: "0 0 3 * * *"
 
 management:
   endpoints:

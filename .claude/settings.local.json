@@ -40,7 +40,10 @@
       "Bash(grep -h 'testsuite ' build/test-results/test/TEST-*.xml)",
       "Bash(awk '-F\"' '{for\\(i=1;i<=NF;i++\\) if\\($i ~ /tests=/\\) print $\\(i+1\\)}')",
       "Bash(bc)",
-      "Bash(awk '-F\"' '{for\\(i=1;i<=NF;i++\\) if\\($i ~ /tests=$/\\) s+=$\\(i+1\\)} END {print s}')"
+      "Bash(awk '-F\"' '{for\\(i=1;i<=NF;i++\\) if\\($i ~ /tests=$/\\) s+=$\\(i+1\\)} END {print s}')",
+      "Bash(env)",
+      "Bash(grep -oE 'tests=\"[0-9]+\"' build/test-results/test/*.xml)",
+      "Bash(grep -oE 'tests=\"[0-9]+\"' build/test-results/test/TEST-com.devmatch.domain.matching.*.xml)"
     ]
   }
 }
