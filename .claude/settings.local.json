@@ -43,7 +43,23 @@
       "Bash(awk '-F\"' '{for\\(i=1;i<=NF;i++\\) if\\($i ~ /tests=$/\\) s+=$\\(i+1\\)} END {print s}')",
       "Bash(env)",
       "Bash(grep -oE 'tests=\"[0-9]+\"' build/test-results/test/*.xml)",
-      "Bash(grep -oE 'tests=\"[0-9]+\"' build/test-results/test/TEST-com.devmatch.domain.matching.*.xml)"
+      "Bash(grep -oE 'tests=\"[0-9]+\"' build/test-results/test/TEST-com.devmatch.domain.matching.*.xml)",
+      "Bash(unzip -l /c/Users/User/.gradle/caches/modules-2/files-2.1/org.springframework.data/spring-data-elasticsearch/5.3.4/4236f642bebefdd9f8fe0e2230b21c68ebe997cd/spring-data-elasticsearch-5.3.4.jar)",
+      "Bash(export JAVA_HOME=\"/c/Program Files/Java/jdk-21.0.10.7-hotspot\")",
+      "Bash(ls gradlew*)",
+      "Bash(./gradlew --version)",
+      "Bash(export JAVA_HOME=\"C:/Program Files/Eclipse Adoptium/jdk-21.0.10.7-hotspot\")",
+      "Bash(C:/Program Files/Eclipse Adoptium/jdk-21.0.10.7-hotspot/bin/java.exe:*)",
+      "Bash(./gradlew compileJava compileTestJava)",
+      "Bash(ls src/main/java/com/devmatch/domain/search/)",
+      "Bash(ls src/main/java/com/devmatch/infra/search/)",
+      "Bash(ls src/test/java/com/devmatch/domain/search/)",
+      "Bash(./gradlew compileJava compileTestJava --no-daemon -q)",
+      "Bash(ls src/main/resources/META-INF/)",
+      "Bash(ls src/main/resources/)",
+      "Bash(./gradlew compileJava --no-daemon -q)",
+      "Bash(grep -h \"tests=\" build/test-results/test/TEST-*.xml)",
+      "Bash(awk '{for\\(i=1;i<=NF;i++\\){split\\($i,a,\"=\"\\);s[a[1]]+=a[2]}}END{for\\(k in s\\)print k\"=\"s[k]}')"
     ]
   }
 }

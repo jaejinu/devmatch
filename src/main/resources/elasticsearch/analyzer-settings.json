@@ -1,0 +1,20 @@
+{
+  "index": {
+    "analysis": {
+      "analyzer": {
+        "ngram_korean": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": ["lowercase", "cjk_bigram", "edge_ngram_filter"]
+        }
+      },
+      "filter": {
+        "edge_ngram_filter": {
+          "type": "edge_ngram",
+          "min_gram": 1,
+          "max_gram": 20
+        }
+      }
+    }
+  }
+}
