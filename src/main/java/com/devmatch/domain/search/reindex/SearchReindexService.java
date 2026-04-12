@@ -4,16 +4,12 @@ import com.devmatch.domain.search.ProjectSearchService;
 import com.devmatch.domain.search.TechStackAutocompleteService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.stereotype.Service;
 
 /**
  * Façade for admin-initiated bulk re-indexing. Thin wrapper so controllers and
  * scheduled jobs share one entry point.
  */
 @Slf4j
-@Service
-@ConditionalOnBean(ProjectSearchService.class)
 @RequiredArgsConstructor
 public class SearchReindexService {
 

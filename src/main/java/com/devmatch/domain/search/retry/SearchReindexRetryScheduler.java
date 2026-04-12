@@ -5,9 +5,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
 
 /**
  * Periodically drains the retry queue. Each id is re-indexed; failures bump the
@@ -15,8 +13,6 @@ import org.springframework.stereotype.Component;
  * discarded (counter cleared) so it does not loop forever.
  */
 @Slf4j
-@Component
-@ConditionalOnBean(ProjectSearchService.class)
 @RequiredArgsConstructor
 public class SearchReindexRetryScheduler {
 

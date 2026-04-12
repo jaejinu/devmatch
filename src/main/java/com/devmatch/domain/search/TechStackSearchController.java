@@ -5,6 +5,7 @@ import com.devmatch.domain.search.dto.TechStackAutocompleteResponse;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -17,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/tech-stacks/search")
-@ConditionalOnBean(TechStackAutocompleteService.class)
+@ConditionalOnBean(ElasticsearchOperations.class)
 @RequiredArgsConstructor
 public class TechStackSearchController {
 

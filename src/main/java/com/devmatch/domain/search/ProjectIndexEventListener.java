@@ -5,8 +5,6 @@ import com.devmatch.domain.project.event.ProjectRecruitingClosedEvent;
 import com.devmatch.domain.search.retry.SearchReindexRetryQueue;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
@@ -14,11 +12,9 @@ import org.springframework.transaction.event.TransactionalEventListener;
  * Reacts to project lifecycle events by indexing the affected project into ES.
  * Listens {@code AFTER_COMMIT} to avoid indexing half-persisted state; if indexing
  * itself throws (ES down, transient error) we push the id onto the Redis retry
- * queue so {@link SearchReindexRetryScheduler} can pick it up later.
+ * queue so the retry scheduler can pick it up later.
  */
 @Slf4j
-@Component
-@ConditionalOnBean(ProjectSearchService.class)
 @RequiredArgsConstructor
 public class ProjectIndexEventListener {
 

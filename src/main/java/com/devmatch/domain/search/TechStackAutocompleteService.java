@@ -7,12 +7,10 @@ import com.devmatch.domain.user.TechStack;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.elasticsearch.client.elc.NativeQuery;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.SearchHits;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -20,8 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
  * Querydsl/DB based autocomplete exposed by {@code TechStackController} (P2).
  */
 @Slf4j
-@Service
-@ConditionalOnBean(ElasticsearchOperations.class)
 @RequiredArgsConstructor
 public class TechStackAutocompleteService {
 

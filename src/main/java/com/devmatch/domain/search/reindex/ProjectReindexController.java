@@ -8,6 +8,7 @@ import com.devmatch.common.web.ApiResponse;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/internal/search/reindex")
-@ConditionalOnBean(SearchReindexService.class)
+@ConditionalOnBean(ElasticsearchOperations.class)
 @RequiredArgsConstructor
 public class ProjectReindexController {
 
