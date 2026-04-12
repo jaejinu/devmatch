@@ -2,7 +2,26 @@
   "permissions": {
     "allow": [
       "Bash(mkdir -p docs/plan)",
-      "Bash(python -c ':*)"
+      "Bash(python -c ':*)",
+      "Bash(ls -la gradle*)",
+      "Read(//c/Users/User/.gradle/**)",
+      "Bash(gradle --version)",
+      "Bash(java -version)",
+      "Read(//c/Users/User/.jdks/temurin-21.0.6/bin/**)",
+      "Bash(/c/Users/User/.jdks/temurin-21.0.6/bin/java.exe -version)",
+      "Bash(docker --version)",
+      "Bash(docker info:*)",
+      "Read(//c/Users/User/AppData/Local/JetBrains/IntelliJIdea2024.3//**)",
+      "Read(//c/Users/User/AppData/Local/JetBrains/**)",
+      "Bash(ls gradle/wrapper/ gradlew*)",
+      "Bash(export JAVA_HOME=\"/c/Users/User/.jdks/temurin-21.0.6\")",
+      "Bash(export PATH=\"$JAVA_HOME/bin:$PATH\")",
+      "Bash(./gradlew compileJava)",
+      "Bash(\"/c/Program Files/Docker/Docker/Docker Desktop.exe\")",
+      "Bash(./gradlew compileTestJava)",
+      "Bash(./gradlew clean:*)",
+      "Bash(./gradlew test:*)",
+      "Bash(./gradlew compileJava -q)"
     ]
   }
 }
