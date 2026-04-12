@@ -34,4 +34,10 @@ public class Team extends BaseEntity {
 
     @OneToMany(mappedBy = "team", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TeamMember> members = new ArrayList<>();
+
+    public static Team create(Project project) {
+        Team t = new Team();
+        t.project = project;
+        return t;
+    }
 }

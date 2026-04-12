@@ -35,7 +35,12 @@
       "Bash(export JAVA_HOME=\"/c/Program Files/Eclipse Adoptium/jdk-21.0.10.7-hotspot\")",
       "Bash(curl -s \"https://repo1.maven.org/maven2/com/github/tomakehurst/wiremock-standalone/\")",
       "Bash(curl -s \"https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/\")",
-      "Bash(curl -s \"https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/maven-metadata.xml\")"
+      "Bash(curl -s \"https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/maven-metadata.xml\")",
+      "Bash(cat build/test-results/test/TEST-*.xml)",
+      "Bash(grep -h 'testsuite ' build/test-results/test/TEST-*.xml)",
+      "Bash(awk '-F\"' '{for\\(i=1;i<=NF;i++\\) if\\($i ~ /tests=/\\) print $\\(i+1\\)}')",
+      "Bash(bc)",
+      "Bash(awk '-F\"' '{for\\(i=1;i<=NF;i++\\) if\\($i ~ /tests=$/\\) s+=$\\(i+1\\)} END {print s}')"
     ]
   }
 }

@@ -43,4 +43,12 @@ public class TeamMember extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
+
+    public static TeamMember create(Team team, User user, Role role) {
+        TeamMember m = new TeamMember();
+        m.team = team;
+        m.user = user;
+        m.role = role;
+        return m;
+    }
 }
