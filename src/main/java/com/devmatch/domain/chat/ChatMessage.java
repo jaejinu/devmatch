@@ -45,4 +45,13 @@ public class ChatMessage extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private MessageType type;
+
+    public static ChatMessage create(ChatRoom room, User sender, String content, MessageType type) {
+        ChatMessage m = new ChatMessage();
+        m.chatRoom = room;
+        m.sender = sender;
+        m.content = content;
+        m.type = type;
+        return m;
+    }
 }

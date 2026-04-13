@@ -10,9 +10,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.HashSet;
 import java.util.Set;
@@ -34,11 +32,35 @@ public class ChatRoom extends BaseEntity {
     @Column(nullable = false)
     private ChatRoomType type;
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-        name = "chat_room_participants",
-        joinColumns = @JoinColumn(name = "chat_room_id"),
-        inverseJoinColumns = @JoinColumn(name = "user_id")
-    )
-    private Set<User> participants = new HashSet<>();
+    /**
+     * 팀 채팅방의 경우 team.project.id 를 저장하여 (Team 1:1 Project) idempotent 조회를 가능케 한다.
+     * DIRECT 채팅방은 null.
+     */
+    @Column(name = "team_project_id", unique = true)
+    private Long teamProjectId;
+
+    @OneToMany(mappedBy = "chatRoom", fetch = FetchType.LAZY)
+    private Set<ChatRoomParticipant> participants = new HashSet<>();
+
+    /**
+     * 팀 전용 채팅방 생성. teamProjectId 로 idempotency 보장.
+     */
+    public static ChatRoom createTeamRoom(Long teamProjectId) {
+        ChatRoom room = new ChatRoom();
+        room.type = ChatRoomType.TEAM;
+        room.teamProjectId = teamProjectId;
+        return room;
+    }
+
+    /**
+     * 1:1 DIRECT 채팅방 생성. 참가자 등록은 호출측에서 별도 수행.
+     */
+    public static ChatRoom createDirectRoom(User userA, User userB) {
+        if (userA == null || userB == null) {
+            throw new IllegalArgumentException("both users required for direct room");
+        }
+        ChatRoom room = new ChatRoom();
+        room.type = ChatRoomType.DIRECT;
+        return room;
+    }
 }
