@@ -1,8 +1,8 @@
-# DevMatch 진행 상황 (마지막 세션 종료 시점)
+# DevMatch 진행 상황
 
 최종 업데이트: 2026-04-12
 
-## ✅ 완료된 페이즈 (master 브랜치에 merge 됨)
+## ✅ 완료된 페이즈 (master)
 
 | Phase | 커밋 | 테스트 누적 | 비고 |
 |---|---|---|---|
@@ -11,71 +11,77 @@
 | P2 TechStack + Profile | `0e8faac` | 34 | TechStack CRUD + autocomplete, GitHub API (RestClient), UserProfileEnricher, V2 seed 41개 |
 | P3 Projects/Applications/Teams | `5b90c7c` | 56 | `Application` → `ProjectApplication` 리네임 (V3), 5개 도메인 이벤트, MatchingTrigger/ChatRoomProvisioner 인터페이스 |
 | P4 Matching | `93c2ab8` | 76 | Jaccard + 가중치(40/20/20/20), Spring Batch 03:00 KST, Redis 24h 캐시, V4 migration |
+| **P5 Search (Elasticsearch)** | `2fa581a` + `51d1b3f` fix | **94** | 2 indexes with edge_ngram + CJK bigram, multi_match + 하이라이트, AFTER_COMMIT 자동 인덱싱, retry queue (Redis LIST, max 3), SearchBeanConfiguration을 @AutoConfiguration으로 승격 |
 
-**master HEAD**: `29fb7d4` (Merge P4). 모든 중간 페이즈 브랜치 보존 (`phase/P0-foundation` ~ `phase/P4-matching`).
+**master HEAD**: `2fa581a` Merge P5.
 
-## 🚧 진행 중 / 대기
+## 🚧 진행 중 — P6 Chat (부분 완성 WIP)
 
-### P5 Search (Elasticsearch) — **WIP 브랜치 보존**
-- **브랜치**: `phase/P5-search-wip` (커밋 `e432b0c`)
-- **상태**: 에이전트가 26개 파일 생성 완료, **테스트/빌드 검증 안 됨**. 보고서 수신 전 사용자가 세션 중단.
-- **다음 세션 할 일**:
-  1. `git checkout phase/P5-search-wip`
-  2. `./gradlew clean test` 로 실제 테스트 통과 여부 확인
-  3. ES 인덱스 초기화 동작 확인 (Testcontainers Elasticsearch 8.14.3)
-  4. 실패 지점 있으면 수정 후 master 머지. 없으면 바로 머지.
-  5. 머지 후 `phase/P5-search-wip` 삭제.
-- **파일 요약** (26개):
-  - `domain/search/`: ProjectDocument, TechStackDocument, 4개 Repository/Service, Controller 3개, EventListener, retry queue/scheduler, reindex service
-  - `infra/search/`: ElasticsearchIndexInitializer, AnalyzerSettings, SearchIndexNames
-  - `resources/elasticsearch/analyzer-settings.json`
-  - 5 test classes
+- **브랜치**: `phase/P6-chat-wip` (커밋 `485a614`)
+- **상태**: 에이전트가 사용량 한도(8am Asia/Seoul 리셋)에 걸려 중단. 19개 파일 부분 구현.
+- **완성된 부분**:
+  - `ChatRoomParticipant` 엔티티 (@ManyToMany → @OneToMany 승격)
+  - 3 repositories (ChatRoom/ChatRoomParticipant/ChatMessage)
+  - 3 factories (reflection 패턴 유지)
+  - `ChatReadTracker` (Redis 키 `read:{roomId}:{userId}`)
+  - 7 DTOs (ChatMessageRequest/Response, ChatRoomResponse, 파일 업로드 presigned URL DTO 등)
+  - `ChatMessageSentEvent`
+  - V5 migration (`chat_room_participants` 조인 테이블 구조 승격)
+- **누락된 부분**:
+  - `WebSocketConfig` (@EnableWebSocketMessageBroker)
+  - `StompChannelInterceptor` (CONNECT 프레임 JWT 검증)
+  - `ChatWebSocketController` (@MessageMapping)
+  - `ChatService` 완본
+  - `ChatMessageController` (REST 히스토리/업로드 URL)
+  - `S3PresignedUrlService`, `S3Config`, `S3Properties`
+  - `ChatRoomProvisionerImpl` (P3 인터페이스 구현체)
+  - `WsEventPublisher` (P7이 소비할 인터페이스)
+  - 모든 테스트
+- **빌드 검증**: **안 됨** — 불완전한 상태로 `./gradlew test` 실패 예상
+- **재개 방법**: `git checkout phase/P6-chat-wip` → 에이전트 재기동하여 누락 컴포넌트 완성. 프롬프트 템플릿은 `docs/plan/implementation-plan.md` 참고.
 
-### P6–P10 (미착수)
-| Phase | 의존 | 예상 규모 |
-|---|---|---|
-| P6 Chat (STOMP + Redis + S3) | P3 완료 | 대 |
-| P7 Notifications (WS + Mail + WebPush) | P3, P6 완료 | 중 |
-| P8 PM (Kanban + webhook + PeerReview) | P3 완료 | 중 |
-| P9 Public API + Observability | P4/P5/P6 완료 | 중 |
-| P10 CI/CD + REST Docs | P9 완료 | 소 |
+## 📋 미착수
+
+| Phase | 의존 | 예상 규모 | 주요 산출물 |
+|---|---|---|---|
+| P7 Notifications | P3, P6 | 중 | Notification/PushSubscription 엔티티, WS/Mail/Push 채널 fan-out, Thymeleaf 메일 템플릿, VAPID 키, weekly_recommendation 배치 |
+| P8 PM | P3 | 중 | Kanban (KanbanColumn/Card), Milestone, CommitLog, PeerReview, GitHub webhook HMAC 검증 |
+| P9 Public API + Observability | P4/P5/P6/P7 | 중 | 공개 API 3종, Micrometer Timer/Counter 바인딩, 구조화 로그 (logstash-encoder), Sentry, MDC |
+| P10 CI/CD + REST Docs | P9 | 소 | `.github/workflows/{ci,cd}.yml`, Dockerfile, Asciidoctor REST Docs, 배포 스크립트 |
 
 ## 📌 재개 절차
 
 ```bash
 cd "C:/Users/User/Documents/jaejinu_project/jaejinu_project003_matching_platform"
-git log --oneline | head -15                  # 현재 master 확인
-git branch                                     # phase/* 브랜치 목록 확인
+git log --oneline | head -15
+git branch    # phase/P6-chat-wip 존재 확인
 
-# 1. P5 WIP 검증
-git checkout phase/P5-search-wip
-./gradlew clean test                           # 통과 여부 확인 (Docker Desktop 필요)
-# 통과하면:
-git checkout master
-git merge --no-ff phase/P5-search-wip -m "Merge P5: Search"
-git branch -d phase/P5-search-wip
+# 1. P6 재개
+git checkout phase/P6-chat-wip
+# 에이전트 재기동 (docs/plan/implementation-plan.md 섹션 6.7 참고해 프롬프트 조립)
+# 누락 컴포넌트 완성 후 ./gradlew clean test 통과시켜 master 머지
 
-# 2. 이후 P6부터 플랜대로 (docs/plan/implementation-plan.md 섹션 6.6 참고)
+# 2. P7부터 순차 진행
 ```
 
 ## 🧩 전체 계획 문서
 
-- **마스터 플랜**: `docs/plan/implementation-plan.md` (52KB, 11 페이즈, 인터페이스 컨트랙트, 리스크, 에이전트 프롬프트 템플릿)
+- **마스터 플랜**: `docs/plan/implementation-plan.md` (52KB)
 - **이벤트 컨트랙트**: `docs/plan/event-contracts.md`
-- **진행 상황(이 문서)**: `docs/plan/progress.md`
+- **프로젝트 README**: `../../README.md`
 
 ## ⚠️ 알려진 이슈 / 기술 부채
 
-1. **reflection 기반 Factory**: P2/P3에서 엔티티 수정 금지 규칙 준수 위해 `TechStackFactory`, `UserTechStackFactory`, `ProjectFactory` 등이 reflection으로 private 필드 세팅. 동작은 하지만 성능/타입세이프 측면에서 리팩터 권장. 정리 페이즈를 P10 이후 B로 잡을 것.
-2. **ChatMessage @Index columnList 오타**: `createdAt` (camelCase)로 되어 있으나 실제 SQL은 `created_at`. Hibernate validate 대상이 아니라 현재 무해.
-3. **`last_login_at` 컬럼 부재**: P4 매칭 prefilter에서 "30일 이내 로그인" 필터를 적용하지 못함 → 전체 유저 대상 계산. User 엔티티 수정 필요.
-4. **`spring.batch.job.enabled: false`**: 배치 자동 실행 방지. 로컬에서 수동 트리거는 `POST /api/me/recommendations/recompute` 사용 (현재 단일 유저 대상만).
-5. **WireMock groupId**: 스펙의 `com.github.tomakehurst:wiremock-standalone:3.9.1`는 더 이상 유효하지 않음 → `org.wiremock:wiremock-standalone:3.9.1` 사용 (build.gradle에 적용됨).
+1. **Reflection 기반 Factory** (TechStackFactory, UserTechStackFactory, ProjectFactory 등) — 엔티티 수정 금지 규칙 준수용 우회. P10 이후 정리 예정.
+2. **ChatMessage @Index columnList camelCase 오타** (`createdAt` vs 실제 `created_at`) — Hibernate validate 대상 아니라 무해.
+3. **`last_login_at` 컬럼 부재** → P4 매칭 prefilter의 "30일 이내 로그인" 필터 미적용, 전체 유저 대상.
+4. **`spring.batch.job.enabled: false`** 로 자동 배치 방지. 수동 트리거 `POST /api/me/recommendations/recompute`.
+5. **WireMock**: `org.wiremock:wiremock-standalone:3.9.1` (원 스펙 groupId `com.github.tomakehurst`는 폐기됨, 이미 반영).
+6. **`SearchBeanConfiguration`** 을 `@AutoConfiguration`으로 승격 + `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 등록 (P5 fix) — 클래스 레벨 `@ConditionalOnBean`은 auto-config 에서만 신뢰 가능.
 
-## 📊 누적 통계 (P0–P4 기준)
+## 📊 누적 통계 (P0–P5)
 
-- 커밋 10개 (5 페이즈 × 2: phase 커밋 + merge 커밋)
-- 테스트 76개 통과
-- 파일 ~160개 생성/수정
-- Flyway 마이그레이션 V1–V4
-- REST 엔드포인트 ~20개
+- 커밋 15개 (6 페이즈 × commit+merge + fix + WIP + docs)
+- 테스트 **94개** 통과 (Testcontainers Postgres + Redis + ES 8.14 포함)
+- Flyway migration V1–V4 적용
+- REST 엔드포인트 20여 개 + ES 검색 API
